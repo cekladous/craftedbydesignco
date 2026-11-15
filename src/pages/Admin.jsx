@@ -219,7 +219,10 @@ export default function Admin() {
       setFormData(item);
     } else {
       setEditingItem(null);
-      setFormData({ ...emptyItem, display_order: portfolioItems.length });
+      const lowestOrder = portfolioItems.length
+        ? Math.min(...portfolioItems.map((i) => i.display_order ?? 0))
+        : 0;
+      setFormData({ ...emptyItem, display_order: lowestOrder - 1 });
     }
     setDialogOpen(true);
   };
