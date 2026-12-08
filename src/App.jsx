@@ -7,6 +7,7 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import PortfolioDetail from './pages/PortfolioDetail';
 import Admin from './pages/Admin';
+import Sitemap from './pages/Sitemap';
 import AdminRoute from '@/components/AdminRoute';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
@@ -63,6 +64,7 @@ const AuthenticatedApp = () => {
       ))}
       <Route path="/portfolio/:itemId" element={<LayoutWrapper currentPageName="Portfolio"><PortfolioDetail /></LayoutWrapper>} />
       <Route path="/Admin" element={<LayoutWrapper currentPageName="Admin"><AdminRoute><Admin /></AdminRoute></LayoutWrapper>} />
+      <Route path="/Sitemap" element={<LayoutWrapper currentPageName="Sitemap"><Sitemap /></LayoutWrapper>} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

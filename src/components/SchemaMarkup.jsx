@@ -1,4 +1,9 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
+
+const SITE_URL = 'https://craftedbydesign.co';
+const SHARE_IMAGE =
+  'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/695e909ad55eaa23d4ee9d9c/2e6c5f785_CraftedbyDesignCoLogo.png';
 
 // JSON.stringify does not escape "<", so a value containing "</script>" would
 // break out of the ld+json block and be parsed as HTML. Escape the characters
@@ -10,37 +15,35 @@ function toJsonLd(schema) {
     .replace(/&/g, '\\u0026');
 }
 
-export function OrganizationSchema() {
+export function LocalBusinessSchema() {
   const schema = {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
-    'name': 'Crafted By Design Co.',
-    'url': 'https://craftedbydesignco.vercel.app',
-    'logo': 'https://craftedbydesignco.vercel.app/logo.png',
-    'description': 'Custom laser-cut and engraved designs for weddings, gifts, home décor, and more.',
-    'sameAs': [
-      'https://www.instagram.com/craftedbydesignco',
-      'https://www.facebook.com/CraftedbyDesignCo',
-      'https://craftedxdesignco.etsy.com'
-    ],
-    'contactPoint': {
-      '@type': 'ContactPoint',
-      'telephone': '+1-XXX-XXX-XXXX',
-      'contactType': 'Customer Service',
-      'email': 'craftedxdesignco@gmail.com'
+    '@type': 'ProfessionalService',
+    '@id': `${SITE_URL}/#localbusiness`,
+    name: 'Crafted By Design Co.',
+    url: SITE_URL,
+    email: 'craftedxdesignco@gmail.com',
+    description:
+      'Custom laser-cut and engraved wedding signage, personalized gifts, and corporate pieces, handcrafted in New Jersey.',
+    image: SHARE_IMAGE,
+    logo: SHARE_IMAGE,
+    areaServed: {
+      '@type': 'State',
+      name: 'New Jersey'
     },
-    'address': {
-      '@type': 'PostalAddress',
-      'addressCountry': 'US',
-      'addressRegion': 'NJ'
-    }
+    sameAs: [
+      'https://craftedxdesignco.etsy.com',
+      'https://www.instagram.com/craftedbydesignco',
+      'https://www.facebook.com/CraftedbyDesignCo'
+    ]
   };
 
-  return (
+  return createPortal(
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{ __html: toJsonLd(schema) }}
-    />
+    />,
+    document.head
   );
 }
 

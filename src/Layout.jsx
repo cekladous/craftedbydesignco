@@ -4,7 +4,7 @@ import { createPageUrl } from "./utils";
 import { base44 } from "@/api/base44Client";
 import { Menu, X, Instagram, Facebook } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { OrganizationSchema } from "@/components/SchemaMarkup";
+import { LocalBusinessSchema } from "@/components/SchemaMarkup";
 
 export default function Layout({ children, currentPageName }) {
   const location = useLocation();
@@ -46,7 +46,7 @@ export default function Layout({ children, currentPageName }) {
 
   return (
     <div className="min-h-screen bg-[#FAF9F7]">
-      <OrganizationSchema />
+      <LocalBusinessSchema />
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500&display=swap');
         
@@ -80,11 +80,11 @@ export default function Layout({ children, currentPageName }) {
           <div className="flex items-center justify-between h-20">
             {/* Logo */}
             <Link to={createPageUrl("Home")} className="relative z-10">
-              <h1 className={`font-serif text-2xl font-medium tracking-wide transition-colors duration-300 ${
+              <span className={`block font-serif text-2xl font-medium tracking-wide transition-colors duration-300 ${
                 scrolled || !isHome ? "text-[#2D2D2D]" : "text-white"
               }`}>
                 Crafted By Design Co.
-              </h1>
+              </span>
             </Link>
 
             {/* Desktop Nav */}

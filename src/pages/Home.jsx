@@ -24,6 +24,7 @@ export default function Home() {
         title="Custom Laser-Cut & Engraved Gifts & Signs | Crafted By Design Co."
         description="Custom laser-cut and engraved wedding signage, personalized gifts, and corporate pieces, handcrafted in New Jersey. Request a free quote today."
         keywords="custom laser cut gifts, laser engraved wedding signs, corporate gifts New Jersey, personalized laser cut decor"
+        image="https://i.etsystatic.com/18495120/r/il/9faf88/8318495520/il_1588xN.8318495520_1mhq.jpg"
         url="https://craftedbydesign.co/"
       />
       <Hero />

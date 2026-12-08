@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { base44 } from '@/api/base44Client';
 
 export default function Sitemap() {
   const [xml, setXml] = useState('');
@@ -10,20 +9,15 @@ export default function Sitemap() {
 
   const generateSitemap = async () => {
     try {
-      const portfolioItems = await base44.entities.PortfolioItem.filter(
-        { visible: true },
-        "display_order"
-      );
-
       const baseUrl = 'https://craftedbydesign.co';
-      
+
       const staticPages = [
         { path: '/', changefreq: 'weekly', priority: '1.0' },
-        { path: '/portfolio', changefreq: 'weekly', priority: '0.9' },
-        { path: '/capabilities', changefreq: 'monthly', priority: '0.8' },
-        { path: '/process', changefreq: 'monthly', priority: '0.8' },
-        { path: '/about', changefreq: 'monthly', priority: '0.8' },
-        { path: '/contact', changefreq: 'weekly', priority: '0.9' },
+        { path: '/Portfolio', changefreq: 'weekly', priority: '0.9' },
+        { path: '/Capabilities', changefreq: 'monthly', priority: '0.8' },
+        { path: '/Process', changefreq: 'monthly', priority: '0.8' },
+        { path: '/About', changefreq: 'monthly', priority: '0.8' },
+        { path: '/Contact', changefreq: 'weekly', priority: '0.9' },
       ];
 
       let sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -35,25 +29,6 @@ export default function Sitemap() {
         sitemap += `    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>\n`;
         sitemap += `    <changefreq>${page.changefreq}</changefreq>\n`;
         sitemap += `    <priority>${page.priority}</priority>\n`;
-        sitemap += `  </url>\n`;
-      });
-
-      const categories = ['wedding', 'baby', 'corporate', 'home', 'gifts', 'specialty'];
-      categories.forEach(cat => {
-        sitemap += `  <url>\n`;
-        sitemap += `    <loc>${baseUrl}/portfolio?category=${cat}</loc>\n`;
-        sitemap += `    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>\n`;
-        sitemap += `    <changefreq>weekly</changefreq>\n`;
-        sitemap += `    <priority>0.8</priority>\n`;
-        sitemap += `  </url>\n`;
-      });
-
-      portfolioItems.forEach(item => {
-        sitemap += `  <url>\n`;
-        sitemap += `    <loc>${baseUrl}/portfolio?item=${encodeURIComponent(item.id)}</loc>\n`;
-        sitemap += `    <lastmod>${new Date(item.updated_date).toISOString().split('T')[0]}</lastmod>\n`;
-        sitemap += `    <changefreq>monthly</changefreq>\n`;
-        sitemap += `    <priority>0.7</priority>\n`;
         sitemap += `  </url>\n`;
       });
 
