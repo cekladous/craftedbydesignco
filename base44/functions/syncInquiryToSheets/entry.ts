@@ -1,25 +1,32 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 
+// Called by the public contact form right after an inquiry is created. The caller
+// supplies only the record id; the row is built from the stored inquiry so
+// anonymous callers cannot append arbitrary rows to the owner's spreadsheet.
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    
-    console.log('[Sheets Sync] Function called');
-    
-    const { inquiry } = await req.json();
-    console.log('[Sheets Sync] Inquiry received:', inquiry?.name);
 
-    // Get Google Sheets access token and spreadsheet ID
+    const body = await req.json().catch(() => ({}));
+    const inquiryId = body?.inquiryId;
+    if (!inquiryId || typeof inquiryId !== 'string') {
+      return Response.json({ error: 'inquiryId is required' }, { status: 400 });
+    }
+
+    const inquiry = await base44.asServiceRole.entities.Inquiry.get(inquiryId).catch((e) =>
+      e.status === 404 ? null : Promise.reject(e)
+    );
+    if (!inquiry) {
+      return Response.json({ error: 'Inquiry not found' }, { status: 404 });
+    }
+
     const { accessToken } = await base44.asServiceRole.connectors.getConnection('googlesheets');
     const spreadsheetId = Deno.env.get('GOOGLE_SHEET_ID');
 
-    console.log('[Sheets Sync] Sheet ID:', spreadsheetId);
-    
     if (!spreadsheetId) {
       throw new Error('GOOGLE_SHEET_ID not configured');
     }
 
-    // Format the data row
     const rowData = [
       new Date(inquiry.created_date).toLocaleString(),
       inquiry.name,
@@ -32,19 +39,18 @@ Deno.serve(async (req) => {
       `${inquiry.vision_images?.length || 0} images`
     ];
 
-    // Append to spreadsheet
-    console.log('[Sheets Sync] Attempting to append row...');
     const response = await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Sheet1:append?valueInputOption=RAW`,
       {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${accessToken}`,
+          Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           values: [rowData]
-        })
+        }),
+        signal: AbortSignal.timeout(15000)
       }
     );
 
@@ -55,14 +61,13 @@ Deno.serve(async (req) => {
     }
 
     const result = await response.json();
-    console.log('[Sheets Sync] Success! Updated range:', result.updates.updatedRange);
 
-    return Response.json({ 
-      success: true, 
+    return Response.json({
+      success: true,
       updatedRange: result.updates.updatedRange
     });
   } catch (error) {
-    console.error('[Sheets Sync] Error:', error.message, error.stack);
+    console.error('[Sheets Sync] Error:', error.message);
     return Response.json({ error: error.message }, { status: 500 });
   }
 });

@@ -83,7 +83,7 @@ export default function Contact() {
       // Send email notification
       try {
         console.log('Sending email notification...');
-        await base44.functions.invoke('sendInquiryEmail', { inquiry });
+        await base44.functions.invoke('sendInquiryEmail', { inquiryId: inquiry.id });
         console.log('Email sent successfully');
       } catch (error) {
         console.error('Failed to send email:', error);
@@ -92,7 +92,7 @@ export default function Contact() {
       // Sync to Google Calendar
       try {
         console.log('Syncing to calendar...');
-        const calResult = await base44.functions.invoke('syncInquiryToCalendar', { inquiry });
+        const calResult = await base44.functions.invoke('syncInquiryToCalendar', { inquiryId: inquiry.id });
         console.log('Calendar sync result:', calResult);
       } catch (error) {
         console.error('Failed to sync to calendar:', error);
@@ -101,7 +101,7 @@ export default function Contact() {
       // Sync to Google Sheets
       try {
         console.log('Syncing to sheets...');
-        const sheetsResult = await base44.functions.invoke('syncInquiryToSheets', { inquiry });
+        const sheetsResult = await base44.functions.invoke('syncInquiryToSheets', { inquiryId: inquiry.id });
         console.log('Sheets sync result:', sheetsResult);
       } catch (error) {
         console.error('Failed to sync to sheets:', error);

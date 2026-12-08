@@ -1,16 +1,42 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { escapeHtml, singleLine } from '../../shared/inquiryEmail.ts';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const user = await base44.auth
+      .me()
+      .catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user || user.role !== 'admin') {
       return Response.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    const { inquiry, subject, quoteText } = await req.json();
-    if (!inquiry || !quoteText) {
-      return Response.json({ error: 'Missing inquiry or quoteText' }, { status: 400 });
+    const body = await req.json().catch(() => ({}));
+    const inquiryId = body?.inquiryId;
+    const quoteText = body?.quoteText;
+    const subject = body?.subject;
+
+    if (!inquiryId || typeof inquiryId !== 'string') {
+      return Response.json({ error: 'inquiryId is required' }, { status: 400 });
+    }
+    if (!quoteText || typeof quoteText !== 'string') {
+      return Response.json({ error: 'quoteText is required' }, { status: 400 });
+    }
+
+    // Load the record server-side: the recipient and customer details must come
+    // from the stored inquiry, never from the request body.
+    const inquiry = await base44.asServiceRole.entities.Inquiry.get(inquiryId).catch((e) =>
+      e.status === 404 ? null : Promise.reject(e)
+    );
+    if (!inquiry) {
+      return Response.json({ error: 'Inquiry not found' }, { status: 404 });
+    }
+
+    const recipient = typeof inquiry.email === 'string' ? inquiry.email.trim() : '';
+    if (!EMAIL_RE.test(recipient)) {
+      return Response.json({ error: 'Inquiry has no valid email address' }, { status: 400 });
     }
 
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
@@ -18,7 +44,12 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'RESEND_API_KEY not configured' }, { status: 500 });
     }
 
-    const emailSubject = subject || `Your Custom Quote from Crafted By Design Co.`;
+    const emailSubject =
+      (typeof subject === 'string' && singleLine(subject)) ||
+      `Your Custom Quote from Crafted By Design Co.`;
+
+    const safeName = escapeHtml(inquiry.name || 'there');
+    const safeQuote = escapeHtml(quoteText);
 
     const htmlBody = `
       <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; background: #FAF9F7; padding: 40px;">
@@ -29,7 +60,7 @@ Deno.serve(async (req) => {
           <div style="width: 40px; height: 1px; background: #C4A962; margin: 12px auto;"></div>
         </div>
 
-        <p style="color: #2D2D2D; font-size: 16px;">Dear ${inquiry.name},</p>
+        <p style="color: #2D2D2D; font-size: 16px;">Dear ${safeName},</p>
 
         <p style="color: #6B6B6B; font-size: 15px; line-height: 1.7;">
           Thank you for reaching out! We've reviewed your project request and are excited to share the following quote with you.
@@ -39,7 +70,7 @@ Deno.serve(async (req) => {
           <h2 style="font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: #C4A962; margin: 0 0 14px 0;">
             Your Custom Quote
           </h2>
-          <div style="color: #2D2D2D; font-size: 15px; line-height: 1.8; white-space: pre-wrap;">${quoteText}</div>
+          <div style="color: #2D2D2D; font-size: 15px; line-height: 1.8; white-space: pre-wrap;">${safeQuote}</div>
         </div>
 
         <p style="color: #6B6B6B; font-size: 15px; line-height: 1.7;">
@@ -63,15 +94,16 @@ Deno.serve(async (req) => {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${resendApiKey}`,
+        Authorization: `Bearer ${resendApiKey}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         from: 'Crafted By Design Co. <noreply@craftedbydesign.co>',
-        to: inquiry.email,
+        to: recipient,
         subject: emailSubject,
         html: htmlBody
-      })
+      }),
+      signal: AbortSignal.timeout(15000)
     });
 
     if (!response.ok) {

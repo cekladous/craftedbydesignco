@@ -1,58 +1,46 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { buildInquiryNotification } from '../../shared/inquiryEmail.ts';
 
-const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-
+// Called by the public contact form right after an inquiry is created. The caller
+// only supplies the record id: the email content and recipient come from the
+// stored inquiry, so no request-supplied HTML reaches the email body.
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const { inquiry } = await req.json();
 
-    if (!inquiry) {
-      return Response.json({ error: 'Inquiry data is required' }, { status: 400 });
+    const body = await req.json().catch(() => ({}));
+    const inquiryId = body?.inquiryId;
+    if (!inquiryId || typeof inquiryId !== 'string') {
+      return Response.json({ error: 'inquiryId is required' }, { status: 400 });
     }
 
-    const categoryLabel = {
-      wedding: 'Wedding Signage',
-      baby: 'Baby & Milestones',
-      corporate: 'Corporate & Branded',
-      home: 'Home Décor',
-      gifts: 'Personalized Gifts',
-      specialty: 'Specialty Items',
-      other: 'Other'
-    }[inquiry.category] || inquiry.category;
+    const inquiry = await base44.asServiceRole.entities.Inquiry.get(inquiryId).catch((e) =>
+      e.status === 404 ? null : Promise.reject(e)
+    );
+    if (!inquiry) {
+      return Response.json({ error: 'Inquiry not found' }, { status: 404 });
+    }
 
-    const imagesHtml = inquiry.vision_images?.length > 0
-      ? `<p><strong>Inspiration Photos (${inquiry.vision_images.length}):</strong></p>
-         <ul>${inquiry.vision_images.map((img, idx) => `<li><a href="${img}">Image ${idx + 1}</a></li>`).join('')}</ul>`
-      : '';
+    const resendApiKey = Deno.env.get('RESEND_API_KEY');
+    if (!resendApiKey) {
+      return Response.json({ error: 'RESEND_API_KEY not configured' }, { status: 500 });
+    }
 
-    const htmlBody = `
-      <h2>New Inquiry from ${inquiry.name}</h2>
-      <p><strong>Name:</strong> ${inquiry.name}</p>
-      <p><strong>Email:</strong> <a href="mailto:${inquiry.email}">${inquiry.email}</a></p>
-      ${inquiry.phone ? `<p><strong>Phone:</strong> ${inquiry.phone}</p>` : ''}
-      <p><strong>Category:</strong> ${categoryLabel}</p>
-      ${inquiry.event_date ? `<p><strong>Event/Need-By Date:</strong> ${new Date(inquiry.event_date).toLocaleDateString()}</p>` : ''}
-      <p><strong>Message:</strong></p>
-      <p style="white-space:pre-wrap">${inquiry.message}</p>
-      ${imagesHtml}
-      <hr/>
-      <p style="color:#888;font-size:12px">Submitted: ${new Date(inquiry.created_date || Date.now()).toLocaleString()}</p>
-      <p style="color:#888;font-size:12px"><a href="https://craftedbydesign.co/Admin">View in Admin</a></p>
-    `;
+    const { subject, html } = buildInquiryNotification(inquiry);
 
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${RESEND_API_KEY}`,
+        Authorization: `Bearer ${resendApiKey}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         from: 'Crafted By Design Co. <onboarding@resend.dev>',
         to: ['craftedxdesignco@gmail.com'],
-        subject: `New Inquiry from ${inquiry.name}`,
-        html: htmlBody
-      })
+        subject,
+        html
+      }),
+      signal: AbortSignal.timeout(15000)
     });
 
     const data = await res.json();

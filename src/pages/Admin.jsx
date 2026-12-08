@@ -345,43 +345,21 @@ export default function Admin() {
 
     setGeneratingSEO(true);
     try {
-      const context = `
-Product: ${formData.name}
-Category: ${categories.find(c => c.value === formData.category)?.label || formData.category}
-Description: ${formData.description}
-Materials: ${(formData.materials || []).join(', ')}
-Customization: ${formData.customization_options || 'None'}
-      `.trim();
-
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are an SEO expert for a custom laser-cutting and engraving business called "Crafted By Design Co."
-
-Based on this product information:
-${context}
-
-Generate optimized SEO content with the following JSON schema:
-- seo_title: An engaging, keyword-rich title (max 60 chars) that would rank well in search
-- seo_description: A compelling meta description (max 160 chars) that describes the product and includes a call-to-action
-- seo_keywords: Comma-separated keywords (10-15 keywords) relevant to laser cutting, custom design, and this specific product
-
-Focus on keywords like: laser cutting, laser engraving, custom design, personalized gifts, and category-specific terms.`,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            seo_title: { type: "string" },
-            seo_description: { type: "string" },
-            seo_keywords: { type: "string" }
-          },
-          required: ["seo_title", "seo_description", "seo_keywords"]
-        }
+      const response = await base44.functions.invoke('generateItemSEO', {
+        name: formData.name,
+        category: formData.category,
+        description: formData.description,
+        materials: formData.materials || [],
+        customization_options: formData.customization_options || '',
       });
 
-      if (response) {
+      const seo = response?.data;
+      if (seo?.success) {
         setFormData({
           ...formData,
-          seo_title: response.seo_title,
-          seo_description: response.seo_description,
-          seo_keywords: response.seo_keywords
+          seo_title: seo.seo_title,
+          seo_description: seo.seo_description,
+          seo_keywords: seo.seo_keywords
         });
       }
     } catch (error) {
@@ -390,41 +368,6 @@ Focus on keywords like: laser cutting, laser engraving, custom design, personali
     } finally {
       setGeneratingSEO(false);
     }
-  };
-
-  const generateSEOForItem = async (item) => {
-    const context = `
-Product: ${item.name}
-Category: ${categories.find(c => c.value === item.category)?.label || item.category}
-Description: ${item.description}
-Materials: ${(item.materials || []).join(', ')}
-Customization: ${item.customization_options || 'None'}
-    `.trim();
-
-    const response = await base44.integrations.Core.InvokeLLM({
-      prompt: `You are an SEO expert for a custom laser-cutting and engraving business called "Crafted By Design Co."
-
-Based on this product information:
-${context}
-
-Generate optimized SEO content with the following JSON schema:
-- seo_title: An engaging, keyword-rich title (max 60 chars) that would rank well in search
-- seo_description: A compelling meta description (max 160 chars) that describes the product and includes a call-to-action
-- seo_keywords: Comma-separated keywords (10-15 keywords) relevant to laser cutting, custom design, and this specific product
-
-Focus on keywords like: laser cutting, laser engraving, custom design, personalized gifts, and category-specific terms.`,
-      response_json_schema: {
-        type: "object",
-        properties: {
-          seo_title: { type: "string" },
-          seo_description: { type: "string" },
-          seo_keywords: { type: "string" }
-        },
-        required: ["seo_title", "seo_description", "seo_keywords"]
-      }
-    });
-
-    return response;
   };
 
   const bulkGenerateSEO = async () => {

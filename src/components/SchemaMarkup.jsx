@@ -1,5 +1,15 @@
 import React from 'react';
 
+// JSON.stringify does not escape "<", so a value containing "</script>" would
+// break out of the ld+json block and be parsed as HTML. Escape the characters
+// that can terminate the script element.
+function toJsonLd(schema) {
+  return JSON.stringify(schema)
+    .replace(/</g, '\\u003C')
+    .replace(/>/g, '\\u003E')
+    .replace(/&/g, '\\u0026');
+}
+
 export function OrganizationSchema() {
   const schema = {
     '@context': 'https://schema.org',
@@ -29,7 +39,7 @@ export function OrganizationSchema() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: toJsonLd(schema) }}
     />
   );
 }
@@ -57,7 +67,7 @@ export function ProductSchema({ item }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: toJsonLd(schema) }}
     />
   );
 }

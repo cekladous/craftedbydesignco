@@ -116,7 +116,7 @@ export default function ContactSubmissionsManager() {
     setQuoteSending(true);
     try {
       await base44.functions.invoke('sendQuoteEmail', {
-        inquiry: quoteInquiry,
+        inquiryId: quoteInquiry.id,
         subject: quoteSubject,
         quoteText,
       });
