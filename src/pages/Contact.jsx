@@ -24,6 +24,7 @@ import {
   Upload,
   X
 } from "lucide-react";
+import SEOHead from "@/components/SEOHead";
 
 const categories = [
   { value: "wedding", label: "Wedding Signage" },
@@ -209,6 +210,12 @@ export default function Contact() {
 
   return (
     <div className="pt-32 pb-24 px-6 lg:px-12">
+      <SEOHead
+        title="Request a Custom Quote | Crafted By Design Co."
+        description="Tell us about your wedding signage, corporate gift, or personalized laser-cut project. Send an inquiry and we'll reply within 24 to 48 hours."
+        keywords="custom quote laser cut, wedding signage inquiry, corporate gift quote, personalized laser engraving"
+        url="https://craftedbydesign.co/Contact"
+      />
       <div className="max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-2 gap-16 lg:gap-24">
           {/* Left Column - Info */}

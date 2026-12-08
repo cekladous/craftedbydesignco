@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ExternalLink, MessageSquare } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
+import PortfolioImage from "@/components/portfolio/PortfolioImage";
 
 const categoryLabels = {
   wedding: "Wedding",
@@ -12,6 +13,17 @@ const categoryLabels = {
   home: "Home Décor",
   gifts: "Personalized Gifts",
   specialty: "Specialty Items",
+};
+
+const buildImageAlt = (item) => {
+  if (!item?.name) {
+    return "Custom laser-cut and engraved design by Crafted By Design Co.";
+  }
+  const primary = item.categories?.[0] || item.category;
+  const label = categoryLabels[primary];
+  return label
+    ? `${item.name} — custom ${label.toLowerCase()} laser-cut and engraved design`
+    : `${item.name} — custom laser-cut and engraved design`;
 };
 
 export default function PortfolioGrid({ items, onItemClick }) {
@@ -40,17 +52,12 @@ export default function PortfolioGrid({ items, onItemClick }) {
           onClick={() => handleItemClick(item)}
         >
           <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-[#E8E6E3]">
-            {item.images?.[0] ? (
-              <img
-                src={item.images[0]}
-                alt={item.name}
-                className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <span className="text-[#6B6B6B]/50 font-serif text-xl">No Image</span>
-              </div>
-            )}
+            <PortfolioImage
+              src={item.images?.[0]}
+              alt={buildImageAlt(item)}
+              eager={index < 3}
+              className="group-hover:scale-105"
+            />
             
             {/* Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />

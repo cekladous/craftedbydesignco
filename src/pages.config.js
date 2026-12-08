@@ -1,5 +1,4 @@
 import About from './pages/About';
-import Admin from './pages/Admin';
 import Capabilities from './pages/Capabilities';
 import Contact from './pages/Contact';
 import Home from './pages/Home';
@@ -11,7 +10,6 @@ import __Layout from './Layout.jsx';
 
 export const PAGES = {
     "About": About,
-    "Admin": Admin,
     "Capabilities": Capabilities,
     "Contact": Contact,
     "Home": Home,

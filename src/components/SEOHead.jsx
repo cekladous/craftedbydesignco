@@ -4,7 +4,7 @@ export default function SEOHead({
   title = 'Crafted By Design Co. | Custom Laser-Cut & Engraved Designs', 
   description = 'Custom laser-cut and engraved designs for weddings, gifts, home décor, and more. Handcrafted in New Jersey.',
   keywords = 'laser cutting, engraving, custom designs, wedding signage, personalized gifts',
-  image = 'https://images.unsplash.com/photo-1578926078328-123456789?w=1200&h=630',
+  image = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/695e909ad55eaa23d4ee9d9c/2e6c5f785_CraftedbyDesignCoLogo.png',
   url = 'https://craftedbydesign.co',
   product = null // { price, currency, availability, brand }
 }) {

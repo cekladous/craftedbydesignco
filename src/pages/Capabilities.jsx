@@ -13,6 +13,7 @@ import {
   Scissors,
   Image as ImageIcon
 } from "lucide-react";
+import SEOHead from "@/components/SEOHead";
 
 const iconMap = {
   Sparkles,
@@ -53,6 +54,12 @@ export default function Capabilities() {
 
   return (
     <div className="pt-32 pb-24">
+      <SEOHead
+        title="Laser Cutting & Engraving Services in New Jersey | Crafted By Design Co."
+        description="Laser cutting, engraving, and UV printing on acrylic, wood, and leatherette, from one-off keepsakes to bulk corporate orders. Made in New Jersey."
+        keywords="laser cutting services New Jersey, laser engraving acrylic wood, UV printing, corporate laser cutting"
+        url="https://craftedbydesign.co/Capabilities"
+      />
       {/* Hero Section */}
       <section className="px-6 lg:px-12 mb-24">
         <div className="max-w-7xl mx-auto">

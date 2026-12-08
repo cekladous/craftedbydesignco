@@ -8,6 +8,7 @@ import Testimonials from "@/components/home/Testimonials";
 import ProcessPreview from "@/components/home/ProcessPreview";
 import CallToAction from "@/components/home/CallToAction";
 import PortfolioModal from "@/components/portfolio/PortfolioModal";
+import SEOHead from "@/components/SEOHead";
 
 export default function Home() {
   const [selectedItem, setSelectedItem] = useState(null);
@@ -19,6 +20,12 @@ export default function Home() {
 
   return (
     <div>
+      <SEOHead
+        title="Custom Laser-Cut & Engraved Gifts & Signs | Crafted By Design Co."
+        description="Custom laser-cut and engraved wedding signage, personalized gifts, and corporate pieces, handcrafted in New Jersey. Request a free quote today."
+        keywords="custom laser cut gifts, laser engraved wedding signs, corporate gifts New Jersey, personalized laser cut decor"
+        url="https://craftedbydesign.co/"
+      />
       <Hero />
       <FeaturedWork items={featuredItems} onItemClick={setSelectedItem} />
       <Specialties />

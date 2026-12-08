@@ -5,6 +5,7 @@ import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Heart, Award, ArrowRight, Instagram, Facebook } from "lucide-react";
+import SEOHead from "@/components/SEOHead";
 
 function ExperienceSection() {
   const { data: section } = useQuery({
@@ -94,6 +95,12 @@ export default function About() {
 
   return (
     <div className="pt-32 pb-24">
+      <SEOHead
+        title="About Our New Jersey Laser Engraving Studio | Crafted By Design Co."
+        description="Meet the New Jersey studio behind our custom laser-cut and engraved signs, wedding décor, and personalized gifts, handcrafted since 2019."
+        keywords="New Jersey laser engraving studio, custom laser cut shop, handcrafted signs, wedding décor studio"
+        url="https://craftedbydesign.co/About"
+      />
       {/* Hero Section */}
       <section className="px-6 lg:px-12 mb-24">
         <div className="max-w-7xl mx-auto">

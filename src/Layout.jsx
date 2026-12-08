@@ -299,6 +299,10 @@ export default function Layout({ children, currentPageName }) {
           </div>
           
           <div className="border-t border-white/10 mt-12 pt-8 text-center">
+            <p className="text-xs text-white/50 max-w-xl mx-auto mb-3 leading-relaxed">
+              This site uses basic analytics to understand how it is used. Inquiry details you share
+              are used only to reply to your inquiry.
+            </p>
             <p className="text-xs text-white/40">
               © {new Date().getFullYear()} Crafted By Design Co. All rights reserved.
             </p>

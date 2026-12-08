@@ -6,6 +6,7 @@ import PortfolioGrid from "@/components/portfolio/PortfolioGrid";
 import PortfolioModal from "@/components/portfolio/PortfolioModal";
 import CategoryFilter from "@/components/portfolio/CategoryFilter";
 import { Loader2 } from "lucide-react";
+import SEOHead from "@/components/SEOHead";
 
 export default function Portfolio() {
   const [activeCategory, setActiveCategory] = useState("all");
@@ -34,6 +35,12 @@ export default function Portfolio() {
 
   return (
     <div className="pt-32 pb-24 px-6 lg:px-12">
+      <SEOHead
+        title="Portfolio of Custom Laser-Cut & Engraved Work | Crafted By Design Co."
+        description="Browse custom laser-cut and engraved wedding signs, baby keepsakes, corporate signage, and personalized gifts, all made in our New Jersey studio."
+        keywords="laser cut portfolio, engraved wedding signs, custom corporate signage, personalized gifts New Jersey"
+        url="https://craftedbydesign.co/Portfolio"
+      />
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div

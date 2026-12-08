@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        from: 'Crafted By Design Co. <onboarding@resend.dev>',
+        from: 'Crafted By Design Co. <noreply@craftedbydesign.co>',
         to: ['craftedxdesignco@gmail.com'],
         subject,
         html

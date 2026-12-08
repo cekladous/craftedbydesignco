@@ -11,6 +11,7 @@ import {
   ArrowRight,
   CheckCircle2
 } from "lucide-react";
+import SEOHead from "@/components/SEOHead";
 
 const steps = [
   {
@@ -78,6 +79,12 @@ const steps = [
 export default function Process() {
   return (
     <div className="pt-32 pb-24">
+      <SEOHead
+        title="Our Custom Order Process, From Proof to Delivery | Crafted By Design Co."
+        description="See how a custom laser-cut or engraved piece comes together, from inquiry and design proof to production in New Jersey and delivery to your door."
+        keywords="custom laser cut process, design proof, laser engraving turnaround, New Jersey laser studio"
+        url="https://craftedbydesign.co/Process"
+      />
       {/* Hero Section */}
       <section className="px-6 lg:px-12 mb-24">
         <div className="max-w-7xl mx-auto">
